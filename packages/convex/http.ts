@@ -142,4 +142,57 @@ http.route({
   }),
 });
 
+/**
+ * iPhone launch waitlist, fed by the keeplas.com "coming soon" popup. Called
+ * server-to-server by the website, never by a browser: the website forwards
+ * the visitor's number, site language and IP (for the per-IP limit) with
+ * `x-keeplas-waitlist-secret: <LAUNCH_WAITLIST_SECRET>`.
+ *
+ * 200 `{ status: "joined" | "already_joined" }` · 400 malformed body or
+ * number · 401 bad secret · 429 too many sign-ups from that IP.
+ */
+const WAITLIST_HTTP_STATUS = {
+  joined: 200,
+  already_joined: 200,
+  invalid_phone: 400,
+  rate_limited: 429,
+} as const;
+
+http.route({
+  path: "/launch-waitlist",
+  method: "POST",
+  handler: httpAction(async (ctx, request) => {
+    const secret = requireEnv("LAUNCH_WAITLIST_SECRET");
+    const provided = request.headers.get("x-keeplas-waitlist-secret");
+    if (!provided || !constantTimeStringEquals(provided, secret)) {
+      return new Response("unauthorized", { status: 401 });
+    }
+
+    let body: unknown;
+    try {
+      body = await request.json();
+    } catch {
+      return new Response("bad request", { status: 400 });
+    }
+    const { phoneNumber, language, ip } = (body ?? {}) as Record<
+      string,
+      unknown
+    >;
+    if (
+      typeof phoneNumber !== "string" ||
+      typeof language !== "string" ||
+      typeof ip !== "string"
+    ) {
+      return new Response("bad request", { status: 400 });
+    }
+
+    const status = await ctx.runMutation(internal.launch_waitlist.join, {
+      phoneNumber,
+      language,
+      ip,
+    });
+    return Response.json({ status }, { status: WAITLIST_HTTP_STATUS[status] });
+  }),
+});
+
 export default http;

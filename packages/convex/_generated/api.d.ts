@@ -38,6 +38,7 @@ import type * as folders from "../folders.js";
 import type * as helpers from "../helpers.js";
 import type * as http from "../http.js";
 import type * as hub from "../hub.js";
+import type * as launch_waitlist from "../launch_waitlist.js";
 import type * as lib_audit_secret from "../lib/audit_secret.js";
 import type * as lib_batch from "../lib/batch.js";
 import type * as lib_capture_qr from "../lib/capture_qr.js";
@@ -128,6 +129,7 @@ declare const fullApi: ApiFromModules<{
   helpers: typeof helpers;
   http: typeof http;
   hub: typeof hub;
+  launch_waitlist: typeof launch_waitlist;
   "lib/audit_secret": typeof lib_audit_secret;
   "lib/batch": typeof lib_batch;
   "lib/capture_qr": typeof lib_capture_qr;
