@@ -633,6 +633,19 @@ export default defineSchema({
     createdAt: v.number(),
   }).index("by_key", ["key"]),
 
+  // iPhone launch waitlist (keeplas.com popup, see launch_waitlist.ts): a
+  // number to message once on WhatsApp when the App Store listing goes live.
+  launch_waitlist: defineTable({
+    phoneNumber: v.string(), // E.164
+    language: v.union(v.literal("en"), v.literal("fr")),
+    createdAt: v.number(),
+    notifiedAt: v.optional(v.number()),
+    // Infobip outcome of the launch message ("sent", "rejected:…", "error:…").
+    notifyResult: v.optional(v.string()),
+  })
+    .index("by_phone", ["phoneNumber"])
+    .index("by_notified_at", ["notifiedAt"]),
+
   // Marker that a Convex Auth session has cleared the login-OTP step.
   // Login OTP is always required, so a session without a row here is
   // blocked from the dashboard. Rows live as long as the authSessions row.
