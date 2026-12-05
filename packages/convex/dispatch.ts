@@ -1669,3 +1669,46 @@ export const notifyRelease = internalAction({
       templateBase: "keeplas_tc_release",
     }),
 });
+
+const LAUNCH_BATCH_SIZE = 50;
+
+/**
+ * Launch-day message to the iPhone waitlist (launch_waitlist.ts): the App
+ * Store link, once per number, in the language of the site it signed up on.
+ * Run it by hand when the listing is live:
+ *   npx convex run dispatch:notifyLaunchWaitlist --prod
+ * Refuses to run until WHATSAPP_IOS_LAUNCH_TEMPLATE_NAME names the approved
+ * template, so a missing template never burns the list. Works in batches and
+ * schedules itself until no number is left.
+ */
+export const notifyLaunchWaitlist = internalAction({
+  args: {},
+  handler: async (ctx) => {
+    const templateEnv = requireEnv("WHATSAPP_IOS_LAUNCH_TEMPLATE_NAME");
+    const batch = await ctx.runQuery(internal.launch_waitlist.pendingBatch, {
+      limit: LAUNCH_BATCH_SIZE,
+    });
+    for (const row of batch) {
+      const result = await safeSend(() =>
+        sendTemplateWhatsApp({
+          to: row.phoneNumber,
+          envName: templateEnv,
+          base: "keeplas_ios_launch",
+          placeholder: "",
+          locale: row.language,
+        }),
+      );
+      await ctx.runMutation(internal.launch_waitlist.markNotified, {
+        id: row._id,
+        result,
+      });
+    }
+    if (batch.length === LAUNCH_BATCH_SIZE) {
+      await ctx.scheduler.runAfter(
+        0,
+        internal.dispatch.notifyLaunchWaitlist,
+        {},
+      );
+    }
+  },
+});
