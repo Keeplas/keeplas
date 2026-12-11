@@ -10,6 +10,7 @@ How the Keeplas iOS app gets from this repo to TestFlight and the App Store. iOS
 | Bundle ID                 | `com.keeplas.app` (explicit)                          | `app.json` → `expo.ios.bundleIdentifier`  |
 | SKU                       | `keeplas-ios`                                         | ASC → App Information (cannot be changed) |
 | ASC App ID (Apple ID)     | `6825985002`                                          | ASC → App Information → Apple ID          |
+| App Store listing         | https://apps.apple.com/app/id6825985002               | `NEXT_PUBLIC_APP_STORE_URL` (web badges)  |
 | EAS project               | `keeplas/keeplas`                                     | `app.json` → `expo.extra.eas.projectId`   |
 | Internal TestFlight group | `Team (Expo)`                                         | ASC → TestFlight → Internal Testing       |
 
