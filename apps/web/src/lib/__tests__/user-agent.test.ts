@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { deviceLabelFromUserAgent, mobilePlatform } from "../user-agent";
-import { storeUrlForUserAgent } from "../app-stores";
+import { storeRedirect, storeUrlForUserAgent } from "../app-stores";
 
 const UA = {
   chromeMac:
@@ -61,5 +61,27 @@ describe("storeUrlForUserAgent", () => {
   it("returns null on a computer or when the store is not configured", () => {
     expect(storeUrlForUserAgent(UA.chromeMac, stores)).toBeNull();
     expect(storeUrlForUserAgent(UA.safariIphone, {})).toBeNull();
+  });
+});
+
+describe("storeRedirect", () => {
+  const stores = { appStore: "https://apps.apple.com/app/id6825985002" };
+  const request = (ua: string) =>
+    new Request("https://app.keeplas.com/download", {
+      headers: { "user-agent": ua },
+    });
+
+  // The D-01 QR code: a phone must reach its store from the server response,
+  // because the route's beforeLoad sees Node's user agent during SSR.
+  it("redirects a phone to its store", () => {
+    const response = storeRedirect(request(UA.safariIphone), stores);
+    expect(response?.status).toBe(302);
+    expect(response?.headers.get("location")).toBe(stores.appStore);
+    expect(response?.headers.get("vary")).toBe("User-Agent");
+  });
+
+  it("leaves computers and unconfigured stores to the get-the-app page", () => {
+    expect(storeRedirect(request(UA.chromeMac), stores)).toBeNull();
+    expect(storeRedirect(request(UA.chromeAndroid), stores)).toBeNull();
   });
 });
