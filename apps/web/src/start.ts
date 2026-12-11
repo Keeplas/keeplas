@@ -5,6 +5,7 @@ import {
   readFreshContext,
   sealContext,
 } from "@/lib/audit-context";
+import { STORE_URLS, storeRedirect } from "@/lib/app-stores";
 import { handleCspReport } from "@/lib/csp-report";
 import { buildSecurityHeaders } from "@/lib/security-headers";
 import { wellKnownResponse } from "@/lib/well-known";
@@ -19,6 +20,7 @@ import { wellKnownResponse } from "@/lib/well-known";
  *  - applies the full security-header set (CSP + hardening) to HTML documents,
  *    with a per-response script nonce that only the router's own scripts carry
  *    (src/router.tsx reads it from the request context),
+ *  - redirects phones hitting `/download` to their app store,
  *  - serves the two tiny endpoints the client still calls over HTTP:
  *    `GET /api/context` (hand the sealed cookie back to the React tree) and
  *    `POST /api/csp-report` (CSP violation collector).
@@ -43,6 +45,12 @@ const securityMiddleware = createMiddleware({ type: "request" }).server(
     if (method === "GET" || method === "HEAD") {
       const wellKnown = wellKnownResponse(pathname, process.env);
       if (wellKnown) return wellKnown;
+
+      // ── /download (D-01 QR code): phones go straight to their store. ──
+      if (pathname === "/download" || pathname === "/download/") {
+        const store = storeRedirect(request, STORE_URLS);
+        if (store) return store;
+      }
     }
 
     // ── GET /api/context — hand the sealed context back to the client. ──
