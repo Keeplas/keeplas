@@ -57,7 +57,7 @@
     "qrcode": "1.5.4",
     "react": "19.2.3",
     "react-native": "0.86.3",
-    "react-native-blob-util": "^0.25.1",
+    "react-native-blob-util": "^1.2.0",
     "react-native-compressor": "2.0.5",
     "react-native-document-scanner-plugin": "2.0.4",
     "react-native-keyboard-controller": "1.21.9",
