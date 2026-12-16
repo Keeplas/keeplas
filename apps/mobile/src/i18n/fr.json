@@ -55,11 +55,13 @@
     "accountExists": "Un compte utilise déjà ce numéro. Connectez-vous plutôt.",
     "noAccount": "Aucun compte n'utilise ce numéro. Commencez pour en créer un.",
     "createAccount": "Créer un compte avec ce numéro",
+    "newToKeeplas": "Nouveau sur Keeplas ?",
     "signInInstead": "Me connecter avec ce numéro"
   },
   "verify": {
     "title": "Vérifier votre numéro",
     "body": "Nous avons envoyé un code à votre numéro WhatsApp {phone}.",
+    "bodySignIn": "Si {phone} a un compte Keeplas, nous lui avons envoyé un code sur WhatsApp.",
     "confirm": "Confirmer le numéro",
     "noCode": "Vous n'avez pas reçu le code ?",
     "resend": "Renvoyer le code",
@@ -77,10 +79,13 @@
     "expiredTitle": "Ce code a expiré",
     "expiredBody": "Les codes sont valables 10 minutes. Nous pouvons vous en envoyer un nouveau.",
     "expiredCta": "Envoyer un nouveau code",
+    "unknownCodeTitle": "Ce code ne fonctionne pas",
+    "unknownCodeBody": "Il a peut-être expiré (les codes sont valables 10 minutes), ou {phone} n'a peut-être pas encore de compte Keeplas.",
     "tooManyTitle": "Trop d'essais",
     "tooManyBody": "Par sécurité, la connexion est suspendue pour ce numéro. Réessayez dans une heure.",
     "notArrivingTitle": "Le code n'arrive pas ?",
     "notArrivingBody": "Un code peut mettre une minute à arriver. Vérifiez que {phone} est correct, puis demandez un nouveau code.",
+    "notArrivingSignInBody": "Un code peut mettre une minute à arriver. Vérifiez que {phone} est correct. Si rien n'arrive, ce numéro n'a peut-être pas encore de compte Keeplas.",
     "changeNumber": "Changer de numéro"
   },
   "offline": {

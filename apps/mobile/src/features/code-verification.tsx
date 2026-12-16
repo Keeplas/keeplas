@@ -35,6 +35,7 @@ export function CodeVerification({
   note,
   onSubmit,
   onResend,
+  onCreateAccount,
   footer,
 }: {
   title: string;
@@ -45,6 +46,12 @@ export function CodeVerification({
   note?: string;
   onSubmit: (code: string) => Promise<void>;
   onResend: () => Promise<void>;
+  /**
+   * Phone sign-in: the server sends nothing to a number with no account and
+   * never says so (no account enumeration). Given, the sheets for a missing
+   * or failing code name that cause and offer sign-up.
+   */
+  onCreateAccount?: () => void;
   footer?: ReactNode;
 }) {
   const router = useRouter();
@@ -106,6 +113,9 @@ export function CodeVerification({
   }
 
   const close = () => setSheet(null);
+  const createAccount = onCreateAccount
+    ? { label: t("phone.createAccount"), onPress: onCreateAccount }
+    : undefined;
   const sheets: Record<NonNullable<typeof sheet>, StateMessageProps> = {
     wrong: {
       icon: "alert-circle",
@@ -117,12 +127,20 @@ export function CodeVerification({
       primary: { label: t("common.tryAgain"), onPress: close },
       secondary: { label: t("verify.resend"), onPress: resend },
     },
+    // "Code expired or not requested": on sign-in, maybe no account.
     expired: {
       icon: "clock",
       tone: "warning",
-      title: t("codeErrors.expiredTitle"),
-      body: t("codeErrors.expiredBody"),
+      title: t(
+        createAccount
+          ? "codeErrors.unknownCodeTitle"
+          : "codeErrors.expiredTitle",
+      ),
+      body: createAccount
+        ? t("codeErrors.unknownCodeBody", { phone: destination })
+        : t("codeErrors.expiredBody"),
       primary: { label: t("codeErrors.expiredCta"), onPress: resend },
+      secondary: createAccount,
     },
     tooMany: {
       icon: "lock",
@@ -135,9 +153,15 @@ export function CodeVerification({
       icon: "whatsapp",
       tone: "info",
       title: t("codeErrors.notArrivingTitle"),
-      body: t("codeErrors.notArrivingBody", { phone: destination }),
+      body: t(
+        createAccount
+          ? "codeErrors.notArrivingSignInBody"
+          : "codeErrors.notArrivingBody",
+        { phone: destination },
+      ),
       primary: { label: t("verify.resend"), onPress: resend },
-      secondary: {
+      // Changing the number stays one tap away with the header's back arrow.
+      secondary: createAccount ?? {
         label: t("codeErrors.changeNumber"),
         onPress: () => router.back(),
       },
