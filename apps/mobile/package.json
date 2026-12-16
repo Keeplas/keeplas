@@ -17,7 +17,7 @@
   },
   "dependencies": {
     "@10play/tentap-editor": "1.1.0",
-    "@convex-dev/auth": "^0.0.96",
+    "@convex-dev/auth": "^0.0.100",
     "@expo/app-integrity": "^57.0.2",
     "@keeplas/backend": "workspace:^",
     "@keeplas/crypto": "workspace:^",
