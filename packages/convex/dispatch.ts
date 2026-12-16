@@ -234,9 +234,49 @@ async function sendWhatsAppTemplate(args: {
   if (!status?.name) return "sent";
   const group = (status.groupName ?? "").toUpperCase();
   if (group === "REJECTED" || group === "UNDELIVERABLE") {
+    if (status.name === "REJECTED_NOT_ENOUGH_CREDITS") {
+      await alertInfobipOutOfCredits();
+    }
     return `rejected:${status.name}${status.description ? ` (${status.description})` : ""}`;
   }
   return status.name.toLowerCase();
+}
+
+/**
+ * An empty Infobip balance rejects every WhatsApp send, login codes included,
+ * while the API still answers 2xx — so nothing else surfaces it. Emails
+ * OPS_ALERT_EMAIL; the hourly Resend idempotency key caps it at one email per
+ * hour however many sends fail. Best-effort: never masks the send's result.
+ */
+async function alertInfobipOutOfCredits(): Promise<void> {
+  console.error("[whatsapp] Infobip rejected a send: not enough credits");
+  const to = process.env.OPS_ALERT_EMAIL;
+  const apiKey = process.env.RESEND_API_KEY;
+  if (!to || !apiKey) return;
+  const hour = new Date().toISOString().slice(0, 13); // e.g. 2026-12-16T08
+  const text = `Infobip rejected a WhatsApp send with REJECTED_NOT_ENOUGH_CREDITS (first seen in the hour starting ${hour}:00 UTC). All WhatsApp messages are failing: phone accounts cannot receive their login code. Top up the Infobip balance.`;
+  try {
+    const res = await fetch("https://api.resend.com/emails", {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${apiKey}`,
+        "Content-Type": "application/json",
+        "Idempotency-Key": `infobip-no-credits/${hour}`,
+      },
+      body: JSON.stringify({
+        from: requireEnv("RESEND_FROM_EMAIL"),
+        to: [to],
+        subject: "[Keeplas] Infobip out of credits: WhatsApp sends failing",
+        text,
+      }),
+    });
+    // 409 = this hour's alert was already sent.
+    if (!res.ok && res.status !== 409) {
+      console.error(`[whatsapp] credit alert email failed: ${res.status}`);
+    }
+  } catch (error) {
+    console.error("[whatsapp] credit alert email failed", error);
+  }
 }
 
 async function sendWhatsApp({ user }: DispatchContext): Promise<string> {
