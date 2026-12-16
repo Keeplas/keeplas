@@ -60,11 +60,13 @@
     "accountExists": "An account already uses this number. Sign in instead.",
     "noAccount": "No account uses this number. Get started to create one.",
     "createAccount": "Create an account with this number",
+    "newToKeeplas": "New to Keeplas?",
     "signInInstead": "Sign in with this number"
   },
   "verify": {
     "title": "Verify your number",
     "body": "We sent a code to your WhatsApp number {phone}.",
+    "bodySignIn": "If {phone} has a Keeplas account, we sent it a code on WhatsApp.",
     "confirm": "Confirm number",
     "noCode": "Didn't get the code?",
     "resend": "Resend code",
@@ -82,10 +84,13 @@
     "expiredTitle": "This code has expired",
     "expiredBody": "Codes work for 10 minutes. We can send you a new one.",
     "expiredCta": "Send a new code",
+    "unknownCodeTitle": "This code doesn't work",
+    "unknownCodeBody": "It may have expired (codes last 10 minutes), or {phone} may not have a Keeplas account yet.",
     "tooManyTitle": "Too many tries",
     "tooManyBody": "For your safety, sign-in is paused for this number. Try again in an hour.",
     "notArrivingTitle": "Code not arriving?",
     "notArrivingBody": "Codes can take a minute to arrive. Check that {phone} is right, then ask for a new code.",
+    "notArrivingSignInBody": "Codes can take a minute. Check that {phone} is right. If nothing arrives, this number may not have a Keeplas account yet.",
     "changeNumber": "Change number"
   },
   "offline": {
