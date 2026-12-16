@@ -2,6 +2,7 @@ import { useLocalSearchParams, useRouter } from "expo-router";
 import { useAuthActions } from "@convex-dev/auth/react";
 
 import { Button } from "@/components/button";
+import { Text } from "@/components/text";
 import { CodeVerification } from "@/features/code-verification";
 import { accountLanguageTag } from "@/i18n/translate";
 import { attestationReference } from "@/lib/attestation";
@@ -28,11 +29,24 @@ export default function VerifyScreen() {
     intent: PhoneIntent;
     name?: string;
   }>();
+  // The server answers a sign-in for a number with no account like any other
+  // and sends nothing (no account enumeration): say a code went out only if
+  // the number has an account, and offer sign-up.
+  const createAccount =
+    intent === "signin"
+      ? () =>
+          router.dismissTo({
+            pathname: "/phone",
+            params: { intent: "signup" },
+          })
+      : undefined;
 
   return (
     <CodeVerification
       title={t("verify.title")}
-      body={t("verify.body", { phone: formatPhone(phone) })}
+      body={t(createAccount ? "verify.bodySignIn" : "verify.body", {
+        phone: formatPhone(phone),
+      })}
       destination={formatPhone(phone)}
       confirmLabel={t("verify.confirm")}
       note={t("verify.note")}
@@ -56,20 +70,19 @@ export default function VerifyScreen() {
           });
         }
       }}
+      onCreateAccount={createAccount}
       footer={
-        // The server answers a sign-in for a number with no account like any
-        // other and sends nothing (no account enumeration), so offer sign-up.
-        intent === "signin" ? (
-          <Button
-            variant="text"
-            label={t("phone.createAccount")}
-            onPress={() =>
-              router.dismissTo({
-                pathname: "/phone",
-                params: { intent: "signup" },
-              })
-            }
-          />
+        createAccount ? (
+          <>
+            <Text variant="body-sm" color="text.muted" align="center">
+              {t("phone.newToKeeplas")}
+            </Text>
+            <Button
+              variant="text"
+              label={t("phone.createAccount")}
+              onPress={createAccount}
+            />
+          </>
         ) : undefined
       }
     />
