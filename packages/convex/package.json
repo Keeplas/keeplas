@@ -17,11 +17,11 @@
     "@peculiar/asn1-schema": "^2.10.0",
     "@peculiar/asn1-x509": "^2.10.0",
     "@simplewebauthn/server": "^13.3.3",
-    "convex": "^1.48.0"
+    "convex": "^1.51.2"
   },
   "devDependencies": {
     "@types/node": "^25",
-    "convex-test": "^0.0.66",
+    "convex-test": "^0.0.76",
     "typescript": "^6.0.3",
     "vitest": "^4.1.11"
   }

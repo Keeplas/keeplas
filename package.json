@@ -49,14 +49,14 @@
   },
   "devDependencies": {
     "husky": "^9.1.7",
-    "lint-staged": "^17.6.0",
-    "prettier": "^3.8.3",
-    "tsx": "^4.23.15",
-    "turbo": "^2.11.10",
+    "lint-staged": "^17.7.0",
+    "prettier": "^3.10.2",
+    "tsx": "^4.23.16",
+    "turbo": "^2.11.14",
     "typescript": "^6.0.3"
   },
   "dependencies": {
-    "convex": "^1.48.0"
+    "convex": "^1.51.2"
   },
   "pnpm": {
     "overrides": {
